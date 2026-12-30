@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#050b10">
+<title>I am sorry</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #050b10; color: #e3f3ff; }
+  main {
+    position: relative; display: grid; place-items: center; min-height: 100svh;
+    overflow: hidden;
+    background: radial-gradient(ellipse at 50% 42%, #1a2b35, #0b141b 46%, #050b10 77%);
+  }
+  canvas { display: block; width: 100%; height: 100%; position: absolute; inset: 0; }
+  h1 {
+    position: absolute; top: 5svh; z-index: 1; margin: 0; font: 400 clamp(1.1rem, 3vw, 1.6rem) Georgia, serif;
+    letter-spacing: .22em; text-shadow: 0 0 18px #7faecc;
+  }
+  button {
+    position: absolute; bottom: max(4svh, env(safe-area-inset-bottom), 14px);
+    background: #111c24; color: #d0e8f5; border: 1px solid #6598b476; border-radius: 100px;
+    padding: 10px 18px; font: 12px ui-monospace, monospace; cursor: pointer;
+  }
+  .stats {
+    position: absolute; inset: 6svh auto auto clamp(14px, 5vw, 70px);
+    font: 11px/1.25 ui-monospace, monospace; color: #a8b9dd;
+    pointer-events: none;
+  }
+  .stats div + div { margin-top: 12px; }
+  .stats strong { display: block; color: #c5faff; font-size: clamp(19px, 4vw, 32px); }
+  .stats div + div strong { font-size: 17px; }
+  @media (max-width: 520px) { .stats { top: 12svh; } }
+  button:hover { background: #193241; }
+  button:focus-visible { outline: 2px solid #c0eaff; outline-offset: 4px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>I am sorry</h1>
+  <canvas role="img" aria-label="22,000 apologies in 177 languages form a three-dimensional ice-blue rose with five layers of petals that unfold from the outside in."></canvas>
+  <div class="stats">
+    <div><strong id="total">0</strong>Phrases</div>
+    <div><strong id="languages">177</strong>Languages</div>
+  </div>
+  <button type="button">Bloom again</button>
+</main>
+<script>
+const canvas = document.querySelector('canvas');
+const ctx = canvas.getContext('2d');
+const counter = document.querySelector('#total');
+const heading = document.querySelector('h1');
+const motion = matchMedia('(prefers-reduced-motion: reduce)');
+const languages = [["en", "I am sorry"], ["af", "Ek is jammer"], ["sq", "me vjen keq"], ["am", "አዝናለሁ"], ["ar", "أنا آسف"], ["hy", "ցավում եմ"], ["az", "üzr istəyirəm"], ["eu", "Sentitzen dut"], ["be", "мне шкада"], ["bn", "আমি দুঃখিত"], ["bs", "Žao mi je"], ["bg", "съжалявам"], ["my", "ကျွန်တော်စိတ်မကောင်းပါဘူး"], ["ca", "Ho sento"], ["ceb", "pasayloa ko"], ["zh", "对不起"], ["co", "Mi dispiace"], ["hr", "žao mi je"], ["cs", "je mi to líto"], ["da", "Jeg er ked af det"], ["nl", "Het spijt me"], ["eo", "Mi bedaŭras"], ["et", "mul on kahju"], ["fi", "Olen pahoillani"], ["fr", "Je suis désolé"], ["fy", "It muoit my"], ["gl", "Síntoo"], ["ka", "ვწუხვარ"], ["de", "Es tut mir leid"], ["el", "Λυπάμαι"], ["gu", "મને માફ કરજો"], ["ht", "Mwen regrèt"], ["ha", "Yi hankuri"], ["haw", "E kala mai iaʻu"], ["he", "אֲנִי מִצטַעֵר"], ["hi", "मुझे खेद है"], ["hmn", "kuv thov txim"], ["hu", "sajnálom"], ["is", "Mér þykir það leitt"], ["ig", "ọ dị m nwute"], ["id", "saya minta maaf"], ["ga", "Tá brón orm"], ["it", "mi dispiace"], ["ja", "ごめんなさい"], ["jv", "nyuwun pangapunten"], ["kn", "ಕ್ಷಮಿಸಿ"], ["kk", "Кешіріңіз"], ["km", "ខ្ញុំសុំទោស"], ["rw", "Mbabarira"], ["ko", "미안해요"], ["ku", "Min bibore"], ["ky", "Кечирим сурайм"], ["lo", "ຂ້ອຍຂໍໂທດ"], ["la", "doleo"], ["lv", "Es atvainojos"], ["lt", "atsiprašau"], ["lb", "Et deet mir Leed"], ["mk", "Жал ми е"], ["mg", "miala tsiny aho"], ["ms", "saya minta maaf"], ["ml", "എന്നോട് ക്ഷമിക്കൂ"], ["mt", "Jiddispjaċini"], ["mi", "Ka pouri ahau"], ["mr", "मला माफ करा"], ["mn", "Намайг уучлаарай"], ["ne", "मलाई माफ गर्नुहोस्"], ["no", "Jeg beklager"], ["ny", "Pepani"], ["or", "ମୁଁ ଦୁ sorry ଖିତ"], ["ps", "زه بخښنه غواړم"], ["fa", "متاسفم"], ["pl", "przykro mi"], ["pt", "Sinto muito"], ["pa", "ਮੈਂ ਸ਼ਰਮਿੰਦਾ ਹਾਂ"], ["ro", "Îmi pare rău"], ["ru", "Мне жаль"], ["sm", "Faanoanoa tele"], ["gd", "Tha mi duilich"], ["sr", "жао ми је"], ["sn", "Ndine hurombo"], ["sd", "مون کي افسوس آهي"], ["si", "මට කනගාටුයි"], ["sk", "je mi to ľúto"], ["sl", "žal mi je"], ["so", "waan ka xumahay"], ["st", "ke kopa ts'oarelo"], ["es", "Lo siento"], ["su", "hapunten"], ["sw", "Samahani"], ["sv", "Jag är ledsen"], ["tl", "pasensya na po"], ["tg", "мебахшед"], ["ta", "மன்னிக்கவும்"], ["te", "నన్ను క్షమించండి"], ["th", "ฉันขอโทษ"], ["tr", "Üzgünüm"], ["tk", "Bagyşlaň"], ["uk", "мені шкода"], ["ur", "مجھے افسوس ہے"], ["ug", "كەچۈرۈڭ"], ["uz", "Kechirasiz"], ["vi", "tôi xin lỗi"], ["cy", "Mae'n ddrwg gen i"], ["xh", "Nditaxolusa"], ["yi", "איך בין נעבעכדיק"], ["yo", "Ma binu"], ["zu", "Ngiyaxolisa"], ["as", "ক্ষমা কৰিব"], ["ay", "Nayax llakistwa"], ["bm", "N b'i deli"], ["bho", "हमरा माफी चाहत बानी"], ["dv", "މަޢާފަށް އެދެން"], ["doi", "मैं माफी चांहदा हां"], ["ee", "Meɖe kuku"], ["gn", "Che ñembyasy"], ["ilo", "Ladingitek"], ["kri", "A sɔri fɔ mi"], ["kok", "माफ करात"], ["ckb", "ببورن"], ["lg", "Nsonyiwa"], ["mai", "हमरा क्षमा करब"], ["mni-Mtei", "ꯑꯩꯍꯥꯛ ꯅꯨꯡꯉꯥꯏꯇꯕꯥ ꯐꯥꯑꯣꯏ꯫"], ["lus", "Ka ngaidam e"], ["nso", "Ke maswabi"], ["om", "Dhiifama"], ["qu", "Llakikuni"], ["sa", "क्षम्यतां"], ["tt", "Гафу итегез"], ["ti", "ይቕሬታ ይሓትት።"], ["ts", "Ndzi rivaleli"], ["ak", "Mepa wo kyɛw"], ["ab", "Саҭамыз"], ["ace", "Lon lake meuah"], ["ach", "Tima kica"], ["aa", "Anu rookitah"], ["alz", "Tima kisa"], ["av", "Дун тӀасалъугьа"], ["awa", "हमका माफ करब"], ["ban", "Titiang nunas ampura"], ["bal", "مناں اپسوز ایں"], ["bci", "N'yaci cɛ"], ["bem", "Ndelomba ubwelelo"], ["bew", "gue minta maaf"], ["bik", "Pasensya na"], ["br", "Digarezit"], ["bua", "би хүлисэнэб"], ["yue", "對唔住"], ["ch", "dispensa yu'"], ["chk", "Ngang mei omusomus"], ["cv", "каҫарӑр"], ["crh", "Мен афу этем ."], ["din", "Pääl ɣën awuoc"], ["dyu", "I bi yafa n ma"], ["dz", "ང་དགོངས་དག་ཞུ།"], ["fj", "Au sa vosoti"], ["fon", "É vɛ́ nú mì"], ["fur", "Mi displâs"], ["gaa", "Edɔ mi"], ["kac", "ngai mara raw ya rit"], ["kha", "Nga sngewsih"], ["kl", "Utoqqatserpunga"], ["kg", "Lolula mono"], ["ln", "Nazali na mawa"], ["luo", "Akwayo ng'uono"], ["mwr", "म्हनै माफ करजो"], ["ltg", "Maņ ir žāļ ."], ["li", "‘t spijt miech"], ["lij", "Me despiaxe"], ["lmo", "Me dispias"], ["mak", "maaf"], ["mam", "n-chin b´isune"], ["mfe", "Mo dezole"], ["mhr", "мый чаманем"], ["min", "Ambo minta maaf"], ["new", "जितः दुःख ताल ।"], ["nus", "cä jiäk lɔcdä"], ["pag", "Pasensya ka la"]];
+document.querySelector('#languages').textContent = languages.length;
+const format = new Intl.NumberFormat('en-US');
+const tau = Math.PI * 2;
+const petals = [], foliage = [], stars = [];
+const endTime = 14.2;
+const playbackRate = 1.65;
+const inks = ['#478ed0','#93d7ff','#e1f5ff','#effaff','#4f9caa','#a8dbe0','#688fc2'];
+const swatches = [
+  ['#071627','#102f52','#23628c','#70afd4','#c9efff'],
+  ['#0a192a','#143a60','#397ca9','#93c9e8','#e3f7ff'],
+  ['#101d30','#234e78','#548fba','#a3d7f2','#f0faff'],
+  ['#102b45','#275b82','#629fc4','#b1e0f6','#effaff'],
+  ['#13324b','#326589','#75aed0','#bce5fa','#f3fcff']
+];
+let seed = 941, cursor = 0, width, height, dpi, unit, frame, start, lastCount;
+function random() {
+  seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+  return seed / 4294967296;
+}
+const clamp = n => Math.max(0, Math.min(1, n));
+function smooth(n) { const t = clamp(n); return t * t * (3 - 2 * t); }
+const mix = (a,b,t) => a + (b-a)*t;
+
+const sprites = inks.map(color => languages.map(([code, phrase]) => {
+  const image = document.createElement('canvas');
+  image.lang = code;
+  const ink = image.getContext('2d');
+  const font = '500 29px system-ui, sans-serif';
+  ink.font = font;
+  image.width = Math.ceil(ink.measureText(phrase).width) + 8;
+  image.height = 46;
+  ink.font = font;
+  ink.fillStyle = color;
+  ink.textAlign = 'center';
+  ink.textBaseline = 'middle';
+  ink.fillText(phrase, image.width / 2, 23);
+  return image;
+}));
+
+function word(color, time, size) {
+  const language = cursor++ % languages.length;
+  return { sprite: sprites[color][language], language, color, time, size,
+    fadeOrder: (Math.imul(cursor, 2654435761) >>> 0) / 4294967296,
+    drift: (random()-.5)*32, alpha: .30 + random()*.59,
+    flightX: (random()-.5)*550, flightY: (random()-.5)*375,
+    flightZ: 285+random()*185, lead: .46+random()*.48 };
+}
+
+for (const [ring, count, reach, rise, span] of [
+  [0,8,148,61,55],
+  [1,7,125,75,48],
+  [2,6,104,89,39],
+  [3,5,82,101,32],
+  [4,4,61,112,24]
+]) {
+  for (let i=0; i<count; i++) {
+    const angle = i*tau/count + ring*.63;
+    const petal = {
+      sin: Math.sin(angle), cos: Math.cos(angle), ring, twist: (random()-.5)*.52,
+      reach: reach*(.94+random()*.13), rise: rise*(.93+random()*.13),
+      span: span*(.93+random()*.14), start: 4.45 + ring*.80,
+      ink: swatches[ring], words: []
+    };
+    // 20 petals have 627 phrases, 10 have 626. With foliage this totals 22,000.
+    const phraseCount = 626 + Number(petals.length < 20);
+    for (let j=0; j<phraseCount; j++) {
+      const t = .035 + random()*.965;
+      const edge = j%9 === 0;
+      const side = random()<.5 ? -1 : 1;
+      const u = side*(edge ? .94 + random()*.06 : random());
+      const color = ring>=3 ? (edge ? 3 : j%5===0 ? 2 : 1) : edge ? 2 : j%7===0 ? 6 : j%3===0 ? 1 : 0;
+      petal.words.push({ ...word(color, 2.15 + 2.05*t + ring*.06 + random()*.33, (edge ? 2.25 : 1.65)+random()*1.05), t, u });
+    }
+    petals.push(petal);
+  }
+}
+
+// Stem, two leafy branches, and the sepals below the bloom.
+function stalk(t) { return [11*Math.sin(t*5.8), mix(167,-51,t), 7*Math.sin(t*3.1)]; }
+for (let i=0; i<1500; i++) {
+  const t=random(), angle=random()*tau, center=stalk(t), r=4.2-t*1.6;
+  foliage.push({ ...word(i%4 ? 4 : 5,.42+t*1.83+random()*.13,1.9+random()*1.8),
+    xyz:[center[0]+r*Math.cos(angle),center[1],center[2]+r*Math.sin(angle)] });
+}
+for (const [angle, base, length, lift, density] of [[2.84,109,112,52,750],[.38,66,126,59,750],[4.1,-39,40,29,200]]) {
+  for (let i=0; i<density; i++) {
+    const t=random(), vein=i%6===0, u=vein ? (random()-.5)*.07 : random()*2-1;
+    const w=20*Math.sin(Math.PI*t)*u;
+    foliage.push({ ...word(vein ? 5 : 4, .51+(160-base)/108+t*.92+random()*.19,1.8+random()*1.3),
+      xyz:[Math.cos(angle)*length*t-Math.sin(angle)*w,base-lift*t+w*.56,
+        Math.sin(angle)*length*t+Math.cos(angle)*w] });
+  }
+}
+for (let i=0;i<125;i++) stars.push({
+  x:(random()-.5)*480, y:166-random()*440, z:(random()-.5)*330, radius:.35+random(),
+  phase:random()*tau, color:inks[i%inks.length]
+});
+
+function surface(p,t,u,open) {
+  const cup = Math.max(0,Math.sin(Math.PI*t));
+  const rim = smooth((t-.65)/.35);
+  const ripple = Math.sin(u*8.5 + p.cos*4 + t*4)*rim*Math.sqrt(cup);
+  const lip = rim*(5+11*Math.cos(u*1.8))*open;
+  const radius = 7 + t*mix(23+p.ring*2,p.reach,open) + cup*mix(48-p.ring*8,12,open)
+    - u*u*cup*22 + Math.pow(t,5)*mix(-17,12,open) + lip + ripple*3;
+  const y = -53 - t*mix(117+p.ring*8,p.rise,open) - cup*8 - u*u*cup*21
+    + Math.pow(t,5)*(p.ring===0 ? 18 : 6)*open - lip*.7 + ripple*12
+    - Math.sin(Math.PI*open)*t*(p.ring>=3 ? 18 : 11);
+  const side = u*p.span*Math.pow(cup,.47)*(.81+.31*t)*mix(.70-p.ring*.05,1,open)
+    + p.twist*26*t*t*open;
+  const turn = p.twist*rim*open;
+  const c = p.cos*Math.cos(turn)-p.sin*Math.sin(turn);
+  const d = p.sin*Math.cos(turn)+p.cos*Math.sin(turn);
+  return [c*radius-d*side,y,d*radius+c*side];
+}
+
+for (const p of petals) {
+  for (const word of p.words) {
+    word.closed = surface(p,word.t,word.u,0);
+    word.open = surface(p,word.t,word.u,1);
+    word.bend = surface(p,word.t,word.u,.5).map((coord,i) =>
+      coord-(word.closed[i]+word.open[i])*.5);
+  }
+}
+
+// The final camera follows a phrase that is already part of the inner petal.
+const focusPetal = petals.at(-1);
+const focalWord = focusPetal.words
+  .filter(word => word.language === 0)
+  .sort((a,b) => Math.abs(a.t-.28)+Math.abs(a.u)*.42-Math.abs(b.t-.28)-Math.abs(b.u)*.42)[0];
+const focusPoint = focalWord.open;
+
+const nearbyWords = focusPetal.words.filter(word => {
+  const distance = Math.hypot(word.open[0]-focusPoint[0],word.open[1]-focusPoint[1],word.open[2]-focusPoint[2]);
+  return word !== focalWord && distance > 7 && distance < 43 && word.language !== 0;
+}).filter((_,i)=>i%3===0);
+let view;
+function camera(time) {
+  const still=motion.matches;
+  const t=clamp(time/endTime);
+  const rise=smooth((t-.02)/.32);
+  const overhead=smooth((t-.24)/.48);
+  const approach=smooth((t-.40)/.60);
+  const macro=smooth((t-.59)/.41);
+  const settle=smooth((t-.81)/.19);
+  const angle=still ? -.61 : 1.05-3.28*(1-(1-t)**1.42);
+  const pitch=still ? .62 : -.22+1.44*overhead-.12*settle;
+  const aim=[mix(0,focusPoint[0],macro),mix(mix(107,-88,rise),focusPoint[1],macro),mix(0,focusPoint[2],macro)];
+  const roll=still ? 0 : .21*Math.cos(t*Math.PI*1.55)*(1-settle);
+  view={
+    center:still ? -38 : aim[1],
+    zoom:still ? 1 : 1.03*Math.exp(.22*rise+2.86*approach+.46*settle),
+    sin:Math.sin(angle), cos:Math.cos(angle), up:Math.sin(pitch), level:Math.cos(pitch),
+    macro:still ? 0 : macro,
+    detailFade:still ? 0 : smooth((t-.57)/.32),
+    rollSin:Math.sin(roll), rollCos:Math.cos(roll),
+    offsetX:0, offsetY:0
+  };
+  if (!still) {
+    const target=project(...aim);
+    view.offsetX=target[0];
+    view.offsetY=target[1];
+  }
+}
+function project(x,y,z) {
+  const depth=z*view.cos-x*view.sin;
+  const vertical=y-view.center;
+  const cameraZ=depth*view.level-vertical*view.up;
+  const scale=580/Math.max(105,580-cameraZ)*view.zoom;
+  const across=(x*view.cos+z*view.sin)*scale;
+  const up=(vertical*view.level+depth*view.up)*scale;
+  return [across*view.rollCos-up*view.rollSin-view.offsetX,
+    across*view.rollSin+up*view.rollCos-view.offsetY,cameraZ,scale];
+}
+function drawWord(w,x,y,z,time) {
+  // A fixed stagger fades the distant lettering before its sprites grow large.
+  // The selected close-up phrases are drawn separately at their full resolution.
+  if (view.detailFade >= 1) return;
+  const visibility=1-smooth((view.detailFade-w.fadeOrder*.65)/.35);
+  if (visibility<.035) return;
+  const age=time-w.time;
+  const lead=motion.matches ? 0 : w.lead;
+  if (age < -lead) return;
+  const approach = lead ? smooth((age+lead)/(lead+.28)) : 1;
+  const depth = (1-approach)**1.35;
+  const ink = age<0 ? .7 : mix(.7,1,smooth(age/.35));
+  const [sx,sy,,scale]=project(x+w.flightX*depth,y+w.flightY*depth,z+w.flightZ*depth);
+  const size=w.size*scale/29;
+  const halfWidth=w.sprite.width*size/2;
+  const halfHeight=w.sprite.height*size/2;
+  if (Math.abs(sx)>width/unit/2+halfWidth || Math.abs(sy)>height/unit*.56+halfHeight) return;
+  ctx.globalAlpha=w.alpha*ink*(w.color===4 ? .70 : .63)*visibility
+    * (age<0 ? smooth((age+lead)/.20) : 1);
+  if (depth>.45) {
+    ctx.fillStyle=inks[w.color];
+    const dot=(.45+w.size*.16)*scale;
+    ctx.fillRect(sx-dot/2,sy-dot/2,dot,dot);
+    ctx.globalAlpha*=.40+.60*smooth((1-depth)/.58);
+  }
+  ctx.drawImage(w.sprite,sx-halfWidth,sy-halfHeight,halfWidth*2,halfHeight*2);
+}
+function drawPetal(p,open,time) {
+  const active=Math.sin(Math.PI*open);
+  const a=project(...surface(p,0,0,open));
+  const b=project(...surface(p,.95,0,open));
+  const grad=ctx.createLinearGradient(a[0],a[1],b[0]+.01,b[1]);
+  const facing=.78+.22*p.cos;
+  grad.addColorStop(0,p.ink[0]);
+  grad.addColorStop(.36,p.ink[1]);
+  grad.addColorStop(.72,p.ink[2]);
+  grad.addColorStop(.92,p.ink[3]);
+  grad.addColorStop(1,p.ink[4]);
+  ctx.globalAlpha=smooth((time-3.6)/.72)*(.78+.22*facing)*(1-.93*view.macro**2);
+  ctx.fillStyle=grad;
+  ctx.beginPath();
+  ctx.moveTo(a[0],a[1]);
+  for (let i=1;i<=46;i++) {
+    const point=project(...surface(p,i/46,-1,open));
+    ctx.lineTo(point[0],point[1]);
+  }
+  for (let i=46;i>=0;i--) {
+    const point=project(...surface(p,i/46,1,open));
+    ctx.lineTo(point[0],point[1]);
+  }
+  ctx.closePath();
+  ctx.fill();
+  const openingLight = Math.sin(Math.PI*open);
+  ctx.globalAlpha *= .58 + .42*openingLight;
+  ctx.strokeStyle=active>.15 ? '#e7faff' : p.ink[4]+'7d';
+  ctx.shadowColor='#99e4ff';
+  ctx.shadowBlur=active*10;
+
+  ctx.lineWidth=.45+active*1.8;
+  ctx.stroke();
+  ctx.shadowBlur=0;
+  // Fine curved veins on the surface remain visible under the lettering.
+  for (const u of [-.77,-.49,-.24,.24,.49,.77]) {
+    ctx.beginPath();
+    const root=project(...surface(p,.19,u*.24,open));
+    ctx.moveTo(root[0],root[1]);
+    for (let i=1;i<=16;i++) {
+      const t=.19+.76*i/16;
+      const point=project(...surface(p,t,u*i/16,open));
+      ctx.lineTo(point[0],point[1]);
+    }
+    ctx.strokeStyle=p.ink[4]+'33';
+    ctx.lineWidth=.48;
+    ctx.stroke();
+  }
+  if (view.detailFade >= 1) return;
+  for (const w of p.words) {
+    if (w.time-w.lead>time || view.detailFade>w.fadeOrder*.65+.33) continue;
+    const flex=4*open*(1-open);
+    drawWord(w,mix(w.closed[0],w.open[0],open)+w.bend[0]*flex,
+      mix(w.closed[1],w.open[1],open)+w.bend[1]*flex,
+      mix(w.closed[2],w.open[2],open)+w.bend[2]*flex,time);
+  }
+}
+function draw(time) {
+  ctx.setTransform(dpi,0,0,dpi,0,0);
+  ctx.clearRect(0,0,width,height);
+  ctx.translate(width/2,height*.53);
+  ctx.scale(unit,unit);
+  camera(time);
+  // Long, faint streaks behind the flower suggest rain on glass.
+  ctx.lineWidth=.7;
+  ctx.strokeStyle='#86aec1';
+  ctx.beginPath();
+  for (let i=0;i<57;i++) {
+    const span=height/unit;
+    const x=(i*127.39)%(width/unit)-width/(unit*2);
+    const y=(i*71.61+(motion.matches ? 0 : time*(22+i%14)))%(span+55)-span*.56;
+    ctx.moveTo(x,y);
+    ctx.lineTo(x-1.8,y+7+i%12);
+  }
+  ctx.globalAlpha=.13;
+  ctx.stroke();
+  ctx.globalAlpha=1;
+
+  for (const star of stars) {
+    const reveal=smooth((time-(166-star.y)/57)*1.8);
+    if (!reveal) continue;
+    const [x,y,,s]=project(star.x*smooth(time/5),star.y,star.z);
+    ctx.globalAlpha=reveal*.33;
+    ctx.fillStyle=star.color;
+    ctx.beginPath();
+    ctx.arc(x,y,star.radius*s,0,tau);
+    ctx.fill();
+  }
+  const [gx,gy]=project(...stalk(0));
+  const glow=ctx.createRadialGradient(gx,gy,0,gx,gy,29);
+  glow.addColorStop(0,'#e7faff');
+  glow.addColorStop(.12,'#88d6ff96');
+  glow.addColorStop(1,'#4a99cc00');
+  ctx.globalAlpha=smooth(time*4)*(1-.79*smooth((time-.55)/2));
+  ctx.fillStyle=glow;
+  ctx.fillRect(gx-29,gy-29,58,58);
+
+  let count=0;
+  for (const w of foliage) {
+    if (w.time-w.lead>time) continue;
+    if (w.time<=time) count++;
+    if (view.detailFade<1) drawWord(w,...w.xyz,time);
+  }
+  const visible=[];
+  for (const p of paintOrder) {
+    if (time<1.21) continue;
+    const open=smooth((time-p.start)/.68);
+    visible.push({p,open});
+    for (const w of p.words) if (w.time<=time) count++;
+  }
+  for (const {p,open} of visible) drawPetal(p,open,time);
+  if (view.macro>0) {
+    const focus=smooth(view.macro);
+    for (const word of closeupWords) {
+      const [x,y,,scale]=project(...word.open);
+      const size=word.size*scale/29;
+      const main=word===focalWord;
+      ctx.globalAlpha=focus*(main ? 1 : .45+word.alpha*.32);
+      ctx.shadowColor='#86d5ff';
+      ctx.shadowBlur=0;
+      ctx.font=`500 ${29*size}px system-ui, sans-serif`;
+      ctx.textAlign='center';
+      ctx.textBaseline='middle';
+      ctx.fillStyle=inks[word.color];
+      ctx.fillText(languages[word.language][1],x,y);
+    }
+    ctx.shadowBlur=0;
+  }
+  heading.style.opacity=1-view.macro;
+  ctx.globalAlpha=1;
+  if (lastCount!==count) {
+    counter.textContent=format.format(count);
+    lastCount=count;
+  }
+}
+function resize() {
+  ({width,height}=canvas.getBoundingClientRect());
+  dpi=Math.min(1.5,devicePixelRatio||1);
+  canvas.width=Math.round(width*dpi);
+  canvas.height=Math.round(height*dpi);
+  unit=Math.min(width/430,height/555,2.35);
+  if (motion.matches) draw(endTime);
+}
+function tick(now) {
+  const time=(now-start)*playbackRate/1000;
+  draw(Math.min(time,endTime));
+  if (time<endTime) frame=requestAnimationFrame(tick);
+}
+function play() {
+  cancelAnimationFrame(frame);
+  start=performance.now();
+  if (motion.matches) draw(endTime);
+  else { draw(0); frame=requestAnimationFrame(tick); }
+}
+// Keep the same stacking throughout the shot so crossing layers never flash.
+camera(8.1);
+const paintOrder=petals.map(p=>({p,depth:project(...surface(p,.58,0,1))[2]}))
+  .sort((a,b)=>a.p.ring-b.p.ring || a.depth-b.depth).map(({p})=>p);
+
+// Pick a fixed group of readable phrases for the final shot. Their positions
+// stay on the petal for the whole move, without popping in and out.
+camera(endTime);
+const closeupWords=[];
+const occupied=[];
+for (const word of [focalWord,...nearbyWords]) {
+  const [x,y,,scale]=project(...word.open);
+  const w=word.sprite.width*word.size*scale/29+16;
+  const h=word.sprite.height*word.size*scale/29*.70+9;
+  const box={left:x-w/2,right:x+w/2,top:y-h/2,bottom:y+h/2};
+  if (occupied.some(other=>box.left<other.right && box.right>other.left &&
+    box.top<other.bottom && box.bottom>other.top)) continue;
+  occupied.push(box);
+  closeupWords.push(word);
+}
+
+window.addEventListener('resize',()=>{
+  resize();
+  if (!motion.matches) draw(Math.min(endTime,(performance.now()-start)*playbackRate/1000));
+});
+motion.addEventListener('change',play);
+document.querySelector('button').addEventListener('click',play);
+resize();
+play();
+</script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+{
+  "command": "dev",
+  "root": "/Users/samikshatripathy/Documents/lp-spotify",
+  "configFile": null,
+  "mode": "development",
+  "pid": 34226,
+  "startTime": "darwin:Sun Dec 27 14:07:44 2026",
+  "urls": {
+    "local": [
+      "http://127.0.0.1:5173/"
+    ],
+    "network": []
+  }
+}
